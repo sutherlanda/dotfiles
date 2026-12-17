@@ -19,6 +19,8 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export PGDATA="$HOME/pgdata"
 export EDITOR=nvim
 export VISUAL=nvim
+# no "What's next" ads after docker exec and docker run
+export DOCKER_CLI_HINTS=false
 DISABLE_AUTO_TITLE="true"
 
 # History
