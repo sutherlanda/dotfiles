@@ -23,7 +23,7 @@ jobs:
 
       - name: zsh syntax
         run: |
-          for f in zsh/.zshrc zsh/.zshenv zsh/.p10k.zsh; do
+          for f in zsh/.zshrc zsh/.zshenv zsh/.zprofile zsh/.p10k.zsh; do
             echo "$f"; zsh -n "$f"
           done
 

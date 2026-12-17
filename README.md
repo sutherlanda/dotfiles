@@ -26,6 +26,7 @@ zesty.example          # Template for untracked ~/.zesty (secrets, work-only env
 zsh/
   .zshrc               # -> ~/.zshrc
   .zshenv              # -> ~/.zshenv
+  .zprofile            # -> ~/.zprofile (re-applies .zshenv PATH after macOS path_helper)
   .p10k.zsh            # -> ~/.p10k.zsh
 git/
   .config/git/config   # -> ~/.config/git/config
