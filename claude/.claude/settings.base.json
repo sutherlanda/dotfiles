@@ -39,5 +39,8 @@
   },
   "effortLevel": "xhigh",
   "tui": "fullscreen",
-  "theme": "dark"
+  "theme": "dark",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  }
 }
