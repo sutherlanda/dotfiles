@@ -1,18 +1,89 @@
 #!/usr/bin/env bash
 
 # Create and attach/switch to a tmux session.
-# Usage: session [name] [path]
+#
+# Usage: session              pick a session or project with fzf
+#        session <name>       start in the project directory of that name
+#                             (~/projects/zesty/<name>, ~/projects/<name>,
+#                             ~/<name> for dotfiles), else $HOME
+#        session <name> <path>
+#        session --list       names of sessions and projects (for completion)
+#
+# Bound to prefix-f in ~/.tmux.conf as a popup.
 
-SESSION_NAME="${1:-new}"
-SESSION_DIR="${2:-$HOME}"
+PROJECT_ROOTS=("$HOME/projects/zesty" "$HOME/projects")
+
+project_dir() {
+  local root
+  for root in "${PROJECT_ROOTS[@]}"; do
+    if [ -d "$root/$1" ]; then
+      echo "$root/$1"
+      return
+    fi
+  done
+  if [ "$1" = dotfiles ] && [ -d "$HOME/dotfiles" ]; then
+    echo "$HOME/dotfiles"
+    return
+  fi
+  return 1
+}
+
+# Project directory names, skipping roots nested in another root
+projects() {
+  local root dir
+  for root in "${PROJECT_ROOTS[@]}"; do
+    for dir in "$root"/*/; do
+      [ -d "$dir" ] || continue
+      dir="${dir%/}"
+      case " ${PROJECT_ROOTS[*]} " in *" $dir "*) continue ;; esac
+      basename "$dir"
+    done
+  done
+  [ -d "$HOME/dotfiles" ] && echo dotfiles
+}
+
+# "<mark> <name>": ! = a window is waiting on you, * = running session,
+# - = project without a session
+candidates() {
+  {
+    tmux list-sessions -F '#{?session_alerts,!,*} #{session_name}' 2>/dev/null | sort
+    projects | sed 's/^/- /'
+  } | awk '!seen[$2]++'
+}
+
+case "${1:-}" in
+  --list)
+    candidates | awk '{print $2}'
+    exit 0
+    ;;
+  -*)
+    sed -n '3,12s/^# \{0,1\}//p' "$0"
+    exit 1
+    ;;
+esac
+
+if [ $# -eq 0 ]; then
+  command -v fzf >/dev/null || { echo "Usage: session <name> [path] (the picker needs fzf)" >&2; exit 1; }
+  # --print-query: fall back to what was typed, to create a session by a new name
+  picked="$(candidates | fzf --prompt='session> ' --print-query --reverse --no-sort)"
+  SESSION_NAME="$(echo "$picked" | sed -n '2p' | awk '{print $2}')"
+  [ -n "$SESSION_NAME" ] || SESSION_NAME="$(echo "$picked" | sed -n '1p' | awk '{print $1}')"
+  [ -n "$SESSION_NAME" ] || exit 0
+else
+  SESSION_NAME="$1"
+fi
+
+SESSION_DIR="${2:-$(project_dir "$SESSION_NAME" || echo "$HOME")}"
+# tmux doesn't allow . or : in session names
+SESSION_NAME="${SESSION_NAME//[.:]/_}"
 
 if [ ! -d "$SESSION_DIR" ]; then
   echo "Directory does not exist: $SESSION_DIR"
   exit 1
 fi
 
-if ! tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
+if ! tmux has-session -t "=$SESSION_NAME" 2>/dev/null; then
   tmux -u new-session -d -s "$SESSION_NAME" -c "$SESSION_DIR" -n "main"
 fi
 
-tmux -u switch-client -t "$SESSION_NAME" 2>/dev/null || exec tmux -u attach-session -t "$SESSION_NAME"
+tmux -u switch-client -t "=$SESSION_NAME" 2>/dev/null || exec tmux -u attach-session -t "=$SESSION_NAME"

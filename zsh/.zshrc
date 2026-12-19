@@ -50,6 +50,16 @@ if [[ "$OSTYPE" == darwin* ]] && ! ssh-add -l >/dev/null 2>&1; then
   ssh-add --apple-load-keychain -q 2>/dev/null
 fi
 
+# Complete `session` with running tmux sessions and project names
+_session() {
+  if (( CURRENT == 2 )); then
+    compadd -- ${(f)"$(session --list 2>/dev/null)"}
+  else
+    _files -/
+  fi
+}
+compdef _session session
+
 # Direnv
 command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 
