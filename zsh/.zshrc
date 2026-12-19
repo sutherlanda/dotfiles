@@ -29,8 +29,7 @@ setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_IGNORE_DUPS
 setopt INC_APPEND_HISTORY
 
-# Completion
-autoload -U compinit && compinit
+# Completion (Oh My Zsh runs compinit itself, below)
 unsetopt menu_complete
 setopt completealiases
 
