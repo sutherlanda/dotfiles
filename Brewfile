@@ -50,6 +50,7 @@ end
 # Git
 brew "git"
 brew "git-crypt"
+brew "git-delta" # diff pager, see git/.config/git/config
 brew "gh"
 
 # Dev tools & LSPs

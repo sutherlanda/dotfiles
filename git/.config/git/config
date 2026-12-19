@@ -1,5 +1,13 @@
 [core]
   excludesfile = ~/.config/git/ignore
+  # delta when installed (not in Brewfile.minimal), else git's default pager
+  pager = "if command -v delta >/dev/null; then delta; else less -FRX; fi"
+[interactive]
+  diffFilter = "if command -v delta >/dev/null; then delta --color-only; else cat; fi"
+[delta]
+  navigate = true  # n / N jump between files
+  line-numbers = true
+  syntax-theme = gruvbox-dark
 [user]
   name = Andrew Sutherland
   email = sutherlanda@gmail.com
