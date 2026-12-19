@@ -60,6 +60,9 @@ _session() {
 }
 compdef _session session
 
+# zoxide: `z <part of a path>` jumps to a directory you've visited, `zi` picks with fzf
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+
 # Direnv
 command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 

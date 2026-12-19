@@ -12,6 +12,7 @@ brew "ranger"
 brew "stow"
 brew "tmux"
 brew "tree"
+brew "zoxide"
 
 # Linux/WSL only (macOS has pbcopy and its own ssh-agent keychain)
 if OS.linux?
