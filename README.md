@@ -11,7 +11,7 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/) an
 - **kitty** - Terminal emulator config with MesloLGS NF font
 - **ranger** - File manager with custom rifle and scope configs
 - **scripts** - tmux session management (`session`, `sessions`), VPN helpers, `claude-multi`, `claude-settings-sync`, `setup-github`, `zesty-clone`, `zesty-worktree`
-- **claude** - Global Claude Code instructions and shared base settings
+- **claude** - Global Claude Code instructions and shared base settings, attention hook, status line
 
 ## Structure
 
@@ -46,6 +46,8 @@ scripts/
 claude/
   .claude/CLAUDE.md            # -> ~/.claude/CLAUDE.md
   .claude/settings.base.json   # -> ~/.claude/settings.base.json (merged into settings.json, see below)
+  .claude/hooks/attention.sh   # -> ~/.claude/hooks/ (flags the tmux session when Claude is waiting)
+  .claude/statusline.sh        # -> ~/.claude/statusline.sh (model, directory, branch, context used)
 ```
 
 ## Setup
