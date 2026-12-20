@@ -1,5 +1,13 @@
 [core]
   excludesfile = ~/.config/git/ignore
+  # delta when installed (not in Brewfile.minimal), else git's default pager
+  pager = "if command -v delta >/dev/null; then delta; else less -FRX; fi"
+[interactive]
+  diffFilter = "if command -v delta >/dev/null; then delta --color-only; else cat; fi"
+[delta]
+  navigate = true  # n / N jump between files
+  line-numbers = true
+  syntax-theme = gruvbox-dark
 [user]
   name = Andrew Sutherland
   email = sutherlanda@gmail.com
@@ -26,12 +34,29 @@
   defaultBranch = main
 [rerere]
   enabled = true
+[merge]
+  # show the common ancestor between the two sides of a conflict
+  conflictStyle = zdiff3
+[diff]
+  algorithm = histogram
+  colorMoved = default
+  renames = copies
+[branch]
+  sort = -committerdate
+[tag]
+  sort = version:refname
+  gpgsign = true
+[rebase]
+  autoStash = true
+  autoSquash = true
+  # move stacked branches along with the one being rebased
+  updateRefs = true
+[commit]
+  # show the diff in the commit message editor
+  verbose = true
+  gpgsign = true
 [gpg]
   format = ssh
-[commit]
-  gpgsign = true
-[tag]
-  gpgsign = true
 [includeIf "gitdir:~/projects/zesty/"]
   path = ~/.config/git/work
   

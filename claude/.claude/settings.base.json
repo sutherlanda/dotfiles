@@ -13,34 +13,69 @@
       "Bash(export PATH=*)",
       "Bash(npm run typecheck)",
       "Bash(ssh ubba.local:*)",
-      "Bash(curl * http://ubba.local:8110/*)",
-      "Bash(curl * http://100.94.217.90:8110/*)",
-      "Bash(~/projects/factorio-blueprints/run.sh:*)",
-      "Bash(~/projects/factorio-blueprints/viz/deploy-ubba.sh:*)",
-      "Bash(~/projects/factorio-blueprints/viz/test-export.sh:*)",
-      "Bash(./run.sh:*)",
-      "Bash(viz/test-export.sh:*)",
-      "Bash(viz/deploy-ubba.sh:*)",
-      "Bash(./deploy-ubba.sh:*)",
-      "Bash(python3 build.py)",
-      "Bash(python3 viz/build.py)",
       "Bash(node --check:*)",
       "Bash(pbcopy:*)",
       "Bash(pbpaste:*)",
-      "Read(~/projects/factorio-blueprints/**)",
-      "Edit(~/projects/factorio-blueprints/**)",
-      "mcp__claude_ai_Atlassian__getJiraIssue"
+      "mcp__claude_ai_Atlassian_MCP__getJiraIssue",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh repo view:*)",
+      "mcp__claude_ai_Atlassian_MCP__searchJiraIssuesUsingJql",
+      "mcp__claude_ai_Atlassian_MCP__listJiraIssueComments",
+      "mcp__claude_ai_Atlassian_MCP__getConfluenceContent",
+      "mcp__claude_ai_Atlassian_MCP__searchConfluence",
+      "mcp__claude_ai_Atlassian_MCP__search",
+      "mcp__claude_ai_GitHub_Remote_MCP__pull_request_read",
+      "mcp__claude_ai_GitHub_Remote_MCP__issue_read",
+      "mcp__claude_ai_GitHub_Remote_MCP__get_file_contents",
+      "mcp__claude_ai_GitHub_Remote_MCP__list_pull_requests",
+      "mcp__claude_ai_GitHub_Remote_MCP__search_pull_requests",
+      "mcp__claude_ai_GitHub_Remote_MCP__search_code"
     ]
   },
-  "model": "opus",
+  "model": "fable",
   "enabledPlugins": {
-    "typescript-lsp@claude-plugins-official": true,
-    "vercel@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": true
   },
   "effortLevel": "high",
   "tui": "fullscreen",
   "theme": "dark",
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "permission_prompt|idle_prompt|elicitation_dialog|agent_needs_input",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/attention.sh\"",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/attention.sh\"",
+            "async": true
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "\"$HOME/.claude/statusline.sh\""
   }
 }

@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Clone zestyai repos into ~/projects/zesty and keep Claude's cross-repo access
-# in sync: every repo there lists all the others under
+# in sync: every repo there (and every zesty-worktree checkout) lists all the
+# others under
 # permissions.additionalDirectories in its (gitignored) .claude/settings.local.json.
 #
 # Clones over the github.com-zestyai SSH alias (ssh package), so the work key,
@@ -40,7 +41,8 @@ clone() {
 sync_access() {
   local repos=() r o others f
   for r in "$ZESTY_DIR"/*/; do
-    [ -d "$r.git" ] && repos+=("$(basename "$r")")
+    # -e: worktrees (zesty-worktree) have a .git file rather than a directory
+    [ -e "$r.git" ] && repos+=("$(basename "$r")")
   done
   [ ${#repos[@]} -gt 1 ] || return 0
 
@@ -52,10 +54,13 @@ sync_access() {
     done | jq -R . | jq -s .)
     f="$ZESTY_DIR/$r/.claude/settings.local.json"
     mkdir -p "$(dirname "$f")"
-    # Merge, so other local settings (e.g. enabledMcpjsonServers) are kept
+    # Merge, so other local settings (e.g. enabledMcpjsonServers) are kept.
+    # Entries under $ZESTY_DIR that aren't in the list are checkouts that have
+    # since been removed, so they're dropped; paths elsewhere are left alone.
     { [ -f "$f" ] && cat "$f" || echo '{}'; } \
-      | jq --argjson o "$others" \
-        '.permissions.additionalDirectories = ((.permissions.additionalDirectories // []) + $o | unique)' \
+      | jq --argjson o "$others" --arg z "$ZESTY_DIR/" \
+        '.permissions.additionalDirectories = ([(.permissions.additionalDirectories // [])[]
+            | select(startswith($z) | not)] + $o | unique)' \
         >"$f.tmp"
     mv "$f.tmp" "$f"
   done

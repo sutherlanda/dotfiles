@@ -8,10 +8,12 @@ brew "direnv"
 brew "fzf"
 brew "gnu-sed"
 brew "jq"
+brew "poppler" # pdftotext/pdftoppm, for PDF previews in ranger and reading PDFs in Claude Code
 brew "ranger"
 brew "stow"
 brew "tmux"
 brew "tree"
+brew "zoxide"
 
 # Linux/WSL only (macOS has pbcopy and its own ssh-agent keychain)
 if OS.linux?
@@ -50,6 +52,8 @@ end
 # Git
 brew "git"
 brew "git-crypt"
+brew "git-filter-repo"
+brew "git-delta" # diff pager, see git/.config/git/config
 brew "gh"
 
 # Dev tools & LSPs
@@ -69,6 +73,7 @@ brew "prettier"
 brew "prettierd"
 brew "pyright"
 brew "ripgrep"
+brew "rust"
 brew "rust-analyzer"
 brew "rustfmt"
 brew "shellcheck"
