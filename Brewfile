@@ -24,8 +24,10 @@ end
 # Terminal (casks are macOS-only; on WSL use Windows Terminal)
 cask "kitty" if OS.mac?
 
-# Apps (Docker Desktop's installer asks for sudo, so run install.sh interactively)
-cask "docker-desktop" if OS.mac?
+# Apps (Docker Desktop's installer asks for sudo, so run install.sh interactively).
+# Skipped once Docker.app exists: it updates itself, and Homebrew can't adopt an
+# app it didn't install (macOS blocks the chmod of the app bundle, even as root).
+cask "docker-desktop" if OS.mac? && !File.exist?("/Applications/Docker.app")
 cask "pgadmin4" if OS.mac?
 
 # Cloud
