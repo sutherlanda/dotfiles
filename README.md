@@ -12,7 +12,7 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/) an
 - **ranger** - File manager with custom rifle and scope configs
 - **scripts** - tmux session management (`session`, `sessions`), VPN helpers, `claude-multi`, `claude-settings-sync`, `setup-github`, `zesty-clone`, `zesty-worktree`
 - **claude** - Global Claude Code instructions and shared base settings, attention hook, status line
-- **codex** - Global Codex instructions (the same file as Claude Code's)
+- **codex** - Global Codex instructions (the same file as Claude Code's), attention hook registration
 
 ## Structure
 
@@ -47,10 +47,11 @@ scripts/
 claude/
   .claude/CLAUDE.md            # -> ~/.claude/CLAUDE.md
   .claude/settings.base.json   # -> ~/.claude/settings.base.json (merged into settings.json, see below)
-  .claude/hooks/attention.sh   # -> ~/.claude/hooks/ (flags the tmux session when Claude is waiting)
+  .claude/hooks/attention.sh   # -> ~/.claude/hooks/ (flags the tmux session when an agent is waiting; shared with Codex)
   .claude/statusline.sh        # -> ~/.claude/statusline.sh (model, directory, branch, context used)
 codex/
   .codex/AGENTS.md             # -> ~/.codex/AGENTS.md (a symlink to claude/.claude/CLAUDE.md)
+  .codex/hooks.json            # -> ~/.codex/hooks.json (runs the attention hook for Codex)
 ```
 
 ## Setup
@@ -99,7 +100,7 @@ git -C ~/dotfiles branch -d some-change
 
 Both agents are set up side by side. In tmux, `prefix-C` / `prefix-A` open Claude Code in a new window / side split, and `prefix-O` / `prefix-G` do the same for [Codex](https://github.com/openai/codex).
 
-Codex reads its global instructions from `~/.codex/AGENTS.md`, which links to the same file as `~/.claude/CLAUDE.md`, so preferences are written once. `~/.codex/config.toml` is not tracked: it is per-machine, like Claude Code's `settings.json`. Claude Code's permission rules, status line, plugins and memory have no Codex counterpart here.
+Codex reads its global instructions from `~/.codex/AGENTS.md`, which links to the same file as `~/.claude/CLAUDE.md`, so preferences are written once. `~/.codex/hooks.json` runs the same attention hook as Claude Code, so a waiting Codex flags its tmux session too; Codex only runs hooks you have trusted, so run `/hooks` in Codex once per machine to approve it. `~/.codex/config.toml` is not tracked: it is per-machine, like Claude Code's `settings.json`. Claude Code's permission rules, status line, plugins and memory have no Codex counterpart here.
 
 ## Claude Code settings
 
