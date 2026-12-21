@@ -106,6 +106,22 @@ for pkg in "${STOW_PACKAGES[@]}"; do
 done
 
 if ! $MINIMAL; then
+    # The Neovim config lives in its own repo, with the config itself in its
+    # config/ directory: clone it and link that directory into place. Cloned
+    # over https so it works before SSH keys exist.
+    NVIM_REPO="$HOME/projects/neovim-config"
+    if [ ! -d "$NVIM_REPO" ]; then
+        echo "Cloning Neovim config..."
+        mkdir -p "$(dirname "$NVIM_REPO")"
+        git clone https://github.com/sutherlanda/neovim-config.git "$NVIM_REPO" \
+            || echo "Warning: could not clone the Neovim config"
+    fi
+    if [ -d "$NVIM_REPO/config" ] && [ ! -e "$HOME/.config/nvim" ] && [ ! -L "$HOME/.config/nvim" ]; then
+        echo "Linking Neovim config..."
+        mkdir -p "$HOME/.config"
+        ln -s "$NVIM_REPO/config" "$HOME/.config/nvim"
+    fi
+
     # Claude Code writes to its own settings.json, so it's a per-machine file
     # seeded from the stowed settings.base.json rather than a symlink
     "$DOTFILES_DIR/scripts/.local/bin/claude-settings-sync"
