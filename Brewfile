@@ -29,6 +29,7 @@ cask "kitty" if OS.mac?
 # app it didn't install (macOS blocks the chmod of the app bundle, even as root).
 cask "docker-desktop" if OS.mac? && !File.exist?("/Applications/Docker.app")
 cask "pgadmin4" if OS.mac?
+cask "codex" if OS.mac? # OpenAI's terminal agent, alongside Claude Code (tmux prefix-O / prefix-G)
 
 # Cloud
 cask "gcloud-cli" if OS.mac?
