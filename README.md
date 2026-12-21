@@ -62,8 +62,9 @@ This will:
 2. Install [Oh My Zsh](https://ohmyz.sh/) if missing
 3. Install all packages from the `Brewfile`
 4. Symlink all configs to `$HOME` via Stow
-5. Merge the shared Claude Code settings into `~/.claude/settings.json` (`claude-settings-sync`)
-6. Apply macOS preferences from `macos.sh` (keyboard repeat, Finder, screenshots, Dock recents)
+5. Clone the [Neovim config](https://github.com/sutherlanda/neovim-config) to `~/projects/neovim-config` if missing and link its `config/` directory to `~/.config/nvim` (an existing `~/.config/nvim` is left alone)
+6. Merge the shared Claude Code settings into `~/.claude/settings.json` (`claude-settings-sync`)
+7. Apply macOS preferences from `macos.sh` (keyboard repeat, Finder, screenshots, Dock recents)
 
 Copy `zesty.example` to `~/.zesty` for machine-local secrets (it is sourced by `.zshrc` and never committed).
 
@@ -77,7 +78,7 @@ For a shell-only machine such as a home server:
 ./install.sh --minimal
 ```
 
-This installs Homebrew and Oh My Zsh, installs only the packages in `Brewfile.minimal`, and stows only `zsh`, `git`, `tmux` and `scripts`. It skips brew autoupdate, the Node/Go/Claude Code installs, `claude-settings-sync` and `macos.sh`. The `ssh` package is left out so an existing `~/.ssh/config` (e.g. one with an OrbStack `Include`) isn't replaced.
+This installs Homebrew and Oh My Zsh, installs only the packages in `Brewfile.minimal`, and stows only `zsh`, `git`, `tmux` and `scripts`. It skips brew autoupdate, the Node/Go/Claude Code installs, the Neovim config, `claude-settings-sync` and `macos.sh`. The `ssh` package is left out so an existing `~/.ssh/config` (e.g. one with an OrbStack `Include`) isn't replaced.
 
 ## Making changes
 
