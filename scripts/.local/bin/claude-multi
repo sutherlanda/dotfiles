@@ -1,27 +1,41 @@
 #!/bin/bash
 
-# Run multiple Claude agents in parallel tmux windows.
+# Run multiple Claude (or Codex) agents in parallel tmux windows.
 #
 # Usage:
 #   claude-multi "review auth module" "write tests for api/users.go" "find unused exports"
 #   claude-multi -d /path/to/project "task1" "task2"
+#   claude-multi -a codex "task1" "task2"
 #
 # Each prompt gets its own named tmux window in a dedicated
 # "claude-agents" session. Flip between them with C-h / C-l.
 # Switch back to your main session with `tmux switch-client -l`.
 
 PROJECT_DIR="."
+AGENT="claude"
 
-# Parse optional -d flag for project directory
-if [[ "$1" == "-d" ]]; then
-  PROJECT_DIR="$2"
-  shift 2
-fi
-
-if [[ $# -eq 0 ]]; then
-  echo "Usage: claude-multi [-d project_dir] \"prompt1\" \"prompt2\" [\"prompt3\" ...]"
+usage() {
+  echo "Usage: claude-multi [-d project_dir] [-a claude|codex] \"prompt1\" \"prompt2\" [\"prompt3\" ...]"
   exit 1
-fi
+}
+
+# Parse optional flags: -d project directory, -a agent to run
+while [[ "$1" == -* ]]; do
+  case "$1" in
+    -d) PROJECT_DIR="$2" ;;
+    -a) AGENT="$2" ;;
+    *) usage ;;
+  esac
+  [[ $# -ge 2 ]] || usage
+  shift 2
+done
+
+case "$AGENT" in
+  claude | codex) ;;
+  *) usage ;;
+esac
+
+[[ $# -gt 0 ]] || usage
 
 PROJECT_DIR=$(cd "$PROJECT_DIR" && pwd)
 
@@ -37,7 +51,7 @@ for prompt in "$@"; do
   # Derive window name from the prompt
   WINDOW_NAME=$(echo "$prompt" | tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]' '-' | cut -c1-20 | sed 's/-$//')
   tmux new-window -t "$SESSION" -n "$WINDOW_NAME" -c "$PROJECT_DIR" \
-    "claude \"$prompt\""
+    "$AGENT \"$prompt\""
   [[ -z "$FIRST_WINDOW" ]] && FIRST_WINDOW="$WINDOW_NAME"
 done
 
