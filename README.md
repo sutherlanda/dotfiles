@@ -12,6 +12,7 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/) an
 - **ranger** - File manager with custom rifle and scope configs
 - **scripts** - tmux session management (`session`, `sessions`), VPN helpers, `claude-multi`, `claude-settings-sync`, `setup-github`, `zesty-clone`, `zesty-worktree`
 - **claude** - Global Claude Code instructions and shared base settings, attention hook, status line
+- **codex** - Global Codex instructions (the same file as Claude Code's)
 
 ## Structure
 
@@ -48,6 +49,8 @@ claude/
   .claude/settings.base.json   # -> ~/.claude/settings.base.json (merged into settings.json, see below)
   .claude/hooks/attention.sh   # -> ~/.claude/hooks/ (flags the tmux session when Claude is waiting)
   .claude/statusline.sh        # -> ~/.claude/statusline.sh (model, directory, branch, context used)
+codex/
+  .codex/AGENTS.md             # -> ~/.codex/AGENTS.md (a symlink to claude/.claude/CLAUDE.md)
 ```
 
 ## Setup
@@ -78,7 +81,7 @@ For a shell-only machine such as a home server:
 ./install.sh --minimal
 ```
 
-This installs Homebrew and Oh My Zsh, installs only the packages in `Brewfile.minimal`, and stows only `zsh`, `git`, `tmux` and `scripts`. It skips brew autoupdate, the Node/Go/Claude Code installs, the Neovim config, `claude-settings-sync` and `macos.sh`. The `ssh` package is left out so an existing `~/.ssh/config` (e.g. one with an OrbStack `Include`) isn't replaced.
+This installs Homebrew and Oh My Zsh, installs only the packages in `Brewfile.minimal`, and stows only `zsh`, `git`, `tmux` and `scripts`. It skips brew autoupdate, the Node/Go/Claude Code installs, Codex, the Neovim config, `claude-settings-sync` and `macos.sh`. The `ssh` package is left out so an existing `~/.ssh/config` (e.g. one with an OrbStack `Include`) isn't replaced.
 
 ## Making changes
 
@@ -91,6 +94,12 @@ git -C ~/dotfiles pull
 git -C ~/dotfiles worktree remove ../dotfiles-wip
 git -C ~/dotfiles branch -d some-change
 ```
+
+## Claude Code and Codex
+
+Both agents are set up side by side. In tmux, `prefix-C` / `prefix-A` open Claude Code in a new window / side split, and `prefix-O` / `prefix-G` do the same for [Codex](https://github.com/openai/codex).
+
+Codex reads its global instructions from `~/.codex/AGENTS.md`, which links to the same file as `~/.claude/CLAUDE.md`, so preferences are written once. `~/.codex/config.toml` is not tracked: it is per-machine, like Claude Code's `settings.json`. Claude Code's permission rules, status line, plugins and memory have no Codex counterpart here.
 
 ## Claude Code settings
 

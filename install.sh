@@ -4,7 +4,7 @@ set -e
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # --minimal: shell-only setup for servers (Brewfile.minimal, no GUI/dev
-# tooling, no ssh config, no Claude Code, no macOS preferences)
+# tooling, no ssh config, no Claude Code or Codex, no macOS preferences)
 MINIMAL=false
 for arg in "$@"; do
     case "$arg" in
@@ -18,7 +18,7 @@ if $MINIMAL; then
     STOW_PACKAGES=(zsh git tmux scripts)
 else
     BREWFILE="$DOTFILES_DIR/Brewfile"
-    STOW_PACKAGES=(zsh git ssh tmux kitty ranger scripts claude)
+    STOW_PACKAGES=(zsh git ssh tmux kitty ranger scripts claude codex)
 fi
 
 # Install Homebrew if missing
@@ -99,7 +99,7 @@ for pkg in "${STOW_PACKAGES[@]}"; do
             echo "  Removing existing file: $rel"
             rm "$target"
         fi
-    done < <(find "$DOTFILES_DIR/$pkg" -type f)
+    done < <(find "$DOTFILES_DIR/$pkg" \( -type f -o -type l \))
     # --no-folding: link files, not whole directories, so files apps write at
     # runtime (e.g. ~/.claude credentials/history) stay out of the repo
     stow -v --no-folding --target="$HOME" --restow "$pkg"
