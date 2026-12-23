@@ -12,7 +12,11 @@
 #   - sends a desktop notification through the terminal (OSC 99, kitty), shown
 #     only while the terminal isn't the focused app
 #
-# Does nothing when you're already looking at that window, or outside tmux.
+# Does nothing when you're already looking at that window, when the window is
+# already flagged, for headless runs (claude -p), or outside tmux.
+#
+# The desktop notification needs notifications allowed for the terminal app in
+# macOS System Settings; without that only the bell gets through.
 # Registered in settings.base.json (Claude Code) and ~/.codex/hooks.json
 # (Codex); reads the hook's JSON on stdin.
 
@@ -20,12 +24,17 @@ agent="${1:-Claude}"
 input="$(cat)"
 
 [ -n "${TMUX_PANE:-}" ] || exit 0
+# Headless runs (claude -p, the SDK) started from a pane have nobody waiting
+case "${CLAUDE_CODE_ENTRYPOINT:-}" in sdk-*) exit 0 ;; esac
 command -v tmux >/dev/null || exit 0
 
-IFS='|' read -r window_active pane_tty session < <(
-  tmux display-message -p -t "$TMUX_PANE" '#{window_active}|#{pane_tty}|#{session_name}' 2>/dev/null
+IFS='|' read -r window_active window_bell pane_tty session < <(
+  tmux display-message -p -t "$TMUX_PANE" '#{window_active}|#{window_bell_flag}|#{pane_tty}|#{session_name}' 2>/dev/null
 )
 [ -n "$session" ] || exit 0
+
+# Already flagged and not yet looked at: don't ring or notify again
+[ "$window_bell" = 1 ] && exit 0
 
 # Already on screen: the window is the session's current one and a focused
 # terminal is showing that session
