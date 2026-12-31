@@ -18,3 +18,10 @@ fi
 unset TERMINFO
 # WSL: open links (gh, claude, xdg-open) in the Windows browser
 command -v wslview >/dev/null && export BROWSER=wslview
+
+# Claude Code: until its first message, a Remote Control session is listed as
+# <prefix>-<random words>. Use the directory name instead of the hostname. Set
+# here, not in .zshrc, so windows tmux opens straight into claude get it too.
+_claude_session_prefix() { export CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX="${PWD:t}"; }
+autoload -Uz add-zsh-hook && add-zsh-hook chpwd _claude_session_prefix
+_claude_session_prefix

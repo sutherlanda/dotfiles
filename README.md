@@ -48,6 +48,7 @@ claude/
   .claude/CLAUDE.md            # -> ~/.claude/CLAUDE.md
   .claude/settings.base.json   # -> ~/.claude/settings.base.json (merged into settings.json, see below)
   .claude/hooks/attention.sh   # -> ~/.claude/hooks/ (flags the tmux session when an agent is waiting; shared with Codex)
+  .claude/hooks/session-title.sh  # -> ~/.claude/hooks/ (gives Remote Control the same session name as the terminal)
   .claude/statusline.sh        # -> ~/.claude/statusline.sh (model, directory, branch, context used)
 codex/
   .codex/AGENTS.md             # -> ~/.codex/AGENTS.md (a symlink to claude/.claude/CLAUDE.md)
